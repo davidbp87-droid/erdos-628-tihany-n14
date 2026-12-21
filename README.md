@@ -269,3 +269,50 @@ los UNSAT exactos por particiones quedan como corroboración.
 módulo condiciones necesarias externas citadas (ω≤4 y deg≤11 KPT,
 δ≥8 Lui, garra Huang–Yu, α≥3 BKPS, y las props. KPT de las cláusulas
 extra). Siguiente orden posible: n=15.
+
+## Actualización 2026-12-21 — n=15 CERRADO (UNSAT certificado, 25 casos)
+Codificación generalizada en `solve_n15.py` (base extra KPT de n=14,
+sin cláusulas de partición; CEGIS de particiones/conexidad disponible
+pero no necesario: UNSAT en iteración 1 en todos los casos).
+Constantes re-derivadas para n=15:
+- 8≤deg≤12 (δ≥8 Lui; deg≤n−3: ningún vértice de grado n−2 en grafo
+  k-crítico, KPT; deg 14 dejaría doble-crítico 5);
+- garra fija centro 3, hojas 0,1,2; solo orden lex de patrones
+  4..14 + orden de grados de hojas (sin orden de grados del resto,
+  cf. hueco n=14) + unidades prefijo de la columna del centro;
+- clases de color de G−{a,b} (13 vértices) ≤α condicionales a arista,
+  toque de colores, simetría de colores por primera aparición,
+  vecino común en cada clase (KPT Cor. 3.1);
+- vecinos comunes ≥3 todo par (palomar deg≥8 en 13 vértices),
+  ≥4 si arista (KPT Cor. 3.1) — en n=14 era ≥4 incondicional;
+- A(xy) forma débil (KPT 3.7/3.8); α(N(v))≤deg(v)−5 (KPT 3.10,
+  t=4,5,6); m≤84 (Turán T(15,4));
+- 5-coloraciones auxiliares de G−v, clases ≤α, v toca los 5 colores;
+- conjunto independiente de tamaño exactamente α por posiciones
+  (caso α exacto: α≤α codificado + independiente de tamaño α).
+Rango α: α≥3 (BKPS α=2 resuelto; de hecho α≥4 por palomar: una
+arista deja 13 vértices 4-coloreables con clases ≤α) y α≤7 por δ≥8.
+Teóricamente α=6,7 también imposibles (análisis I/H con el lema
+C(xy) sin aislados derivado de KPT Cor. 3.1), pero se certificaron
+igualmente por SAT. Casos por deg(3)∈{8,9,10,11,12} (centro de la
+garra; δ≥8 y deg≤12 cubren todo vértice).
+Resultados (Cadical195, iteración 1, 0 cortes, 6–37s por caso):
+los 25 casos α∈{3,4,5,6,7} × deg(3)∈{8,9,10,11,12} UNSAT,
+CNF 338.611–376.083 cláusulas, pruebas DRAT 186.863–756.263 líneas.
+drat-trim **s VERIFIED en los 25** (4,1–31,7s; núcleos
+416–15.828 cláusulas), logs `results/n15_alpha*_deg*_drat_trim.log`,
+hashes en `results/n15_sha256.txt` (comprobados OK).
+Revisión adversarial independiente de codificación/simetría: sin
+huecos que invaliden el certificado; compatibilidad de rupturas de
+simetría confirmada (el punto que falló en n=14).
+Observaciones menores de la auditoría (ninguna invalida): la cita
+deg≤12 debe listar el hecho estándar «sin vértice de grado n−2 en
+grafo k-crítico» (KPT p.8, también derivable de KPT Prop. 3.11) y la
+clasificación k≤5 para deg 14, no solo «KPT»; los avisos de drat-trim
+sobre borrado de unidades en deg(3)=12 no afectan al s VERIFIED.
+**Conclusión: no existe G doble-crítico χ=6, ω≤4, con n=15**, módulo
+condiciones necesarias externas citadas (ω≤4 KPT, deg≤12 como arriba,
+δ≥8 Lui, garra Huang–Yu, α≥3 BKPS, props. KPT de las cláusulas
+extra). Pasar a «no hay contraejemplo de Tihany (2,5) de orden 15»
+requiere además la reducción a subgrafo inducido doble-crítico y la
+exclusión de órdenes ≤14 ya certificada. Siguiente orden: n=16.
