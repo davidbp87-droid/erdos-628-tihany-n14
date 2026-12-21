@@ -316,3 +316,74 @@ condiciones necesarias externas citadas (ω≤4 KPT, deg≤12 como arriba,
 extra). Pasar a «no hay contraejemplo de Tihany (2,5) de orden 15»
 requiere además la reducción a subgrafo inducido doble-crítico y la
 exclusión de órdenes ≤14 ya certificada. Siguiente orden: n=16.
+
+## Actualización 2026-12-21 — n=16 CERRADO (UNSAT certificado, 36 casos)
+Codificación `solve_n16.py`, generalización de `solve_n15.py` con
+constantes re-derivadas: 8≤deg≤13 (δ≥8 Lui; deg≤n−3: sin vértice de
+grado n−2 en grafo k-crítico, KPT p.8/Prop. 3.11, y deg 15 universal
+dejaría doble-crítico 5 en 15 vértices contra clasificación k≤5);
+garra centro 3; solo orden lex de patrones 4..15 + orden de grados de
+hojas + unidades prefijo columna del centro; clases de G−{a,b}
+(14 vértices) ≤α condicionales, toque y vecino común por clase
+(KPT Cor. 3.1); vecinos comunes ≥2 todo par (palomar deg≥8 en 14
+restantes si no arista) y ≥4 si arista (KPT Cor. 3.1); A(xy) débil
+(KPT 3.7/3.8); α(N(v))≤deg(v)−5 (KPT 3.10, t=4..min(8,α));
+m≤96 (Turán T(16,4)); 5-coloraciones auxiliares de G−v;
+independiente exacto de tamaño α. Rango α=3..8 (α≥4 de hecho por
+palomar: arista deja 14 vértices en 4 clases ≤α; α≤8 por δ≥8),
+deg(3)=8..13: 36 casos.
+**Hueco cazado en revisión adversarial independiente y reparado
+antes de certificar**: la primera versión usaba un solo slack para
+el salto vecinos-comunes 2→4, lo que imponía ≥3 en no-aristas
+(el palomar solo da ≥2; la cota 2 es sharp incluso con el resto de
+cláusulas de grafo, con grafo testigo explícito del revisor).
+Reparación: dos slacks. La corrida inválida se detuvo y se borró;
+los 36 casos se re-ejecutaron con la codificación reparada
+(fragmento verificado: no-arista admite exactamente ≥2, arista ≥4).
+Resto de la codificación auditado sin huecos (simetrías compatibles,
+slacks de clase, toque/vecino por clase, gv, independiente exacto,
+cardinalidades/indicadores, cortes CEGIS).
+Resultados (Cadical195, iteración 1, 0 cortes, 5,3–215,1s por caso
+en paralelo ×4): los 36 casos α∈{3..8} × deg(3)∈{8..13} UNSAT,
+CNF 367.351–667.664 cláusulas, DRAT 76.857–1.473.509 líneas.
+drat-trim **s VERIFIED en los 36** (núcleos 200–30.645 cláusulas),
+logs `results/n16_alpha*_deg*_drat_trim.log`, hashes en
+`results/n16_sha256.txt` (comprobados OK). Scripts `run_n16.sh`,
+`run_drat_n16.sh`.
+**Conclusión: no existe G doble-crítico χ=6, ω≤4, con n=16**,
+módulo condiciones externas citadas (ω≤4, Cor. 3.1, Props. 3.7/3.10
+y 6-conexidad KPT; deg≤13 como arriba; δ≥8 Lui; garra Huang–Yu;
+α≥3 BKPS). Siguiente orden: n=17 (en curso, `solve_n17.py`:
+deg≤14, Turán 108, vecinos comunes ≥1/≥4 con tres slacks, α=3..9,
+deg(3)=8..14, 49 casos).
+
+## Actualización 2026-12-21 — n=17 CERRADO (UNSAT certificado, 49 casos)
+Codificación `solve_n17.py`, mismo marco con constantes
+re-derivadas: 8≤deg≤14 (deg≤n−3 como en n=16); vecinos comunes
+≥1 todo par (palomar deg≥8 en 15 restantes) y ≥4 si arista
+(KPT Cor. 3.1), con **tres** slacks para el salto 1→4 (la lección
+del hueco n=16: slacks = 4 − cota de palomar); m≤108
+(Turán T(17,4)); α(N(v))≤deg(v)−5 con t=4..min(9,α); α=3..9
+(α≥4 de hecho por palomar, α≤9 por δ≥8), deg(3)=8..14: 49 casos.
+Revisión adversarial independiente del diff n=16→n=17: sin huecos
+(fragmento de vecinos comunes verificado exhaustivamente en
+conteos 0..6: SAT ⟺ arista∧≥4 o no-arista∧≥1).
+Resultados (Cadical195, iteración 1, 0 cortes CEGIS, 4,1–1602,9s
+por caso en paralelo ×4; una interrupción del servicio a mitad de
+corrida obligó a relanzar, saltando casos ya UNSAT): los 49 casos
+α∈{3..9} × deg(3)∈{8..14} UNSAT, CNF 462.426–1.233.560
+cláusulas, DRAT 161.774–3.782.309 líneas. drat-trim **s VERIFIED
+en los 49** (núcleos 207–53.750 cláusulas), logs
+`results/n17_alpha*_deg*_drat_trim.log`, hashes en
+`results/n17_sha256.txt` (comprobados OK). Scripts `run_n17.sh`,
+`run_drat_n17.sh`.
+**Conclusión: no existe G doble-crítico χ=6, ω≤4, con n=17**,
+módulo las mismas condiciones externas citadas que n=14/15/16.
+Combinado con n≤13 (literatura/censo) y n=14,15,16 certificados
+aquí: ningún contraejemplo de Tihany (2,5) de orden ≤17, módulo
+la reducción a subgrafo inducido doble-crítico. Siguiente orden
+n=18: constantes análogas (deg≤15, Turán T(18,4)=121, vecinos
+comunes ≥0/≥4 con cuatro slacks, α=3..10, deg(3)=8..15, 64 casos);
+el coste por caso creció ~×5 de n=16 a n=17 en los casos duros
+(α=5..8, deg 10–12), así que n=18 probablemente exige horas y
+quizá cláusulas extra o división de casos.
