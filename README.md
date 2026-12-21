@@ -387,3 +387,121 @@ comunes ≥0/≥4 con cuatro slacks, α=3..10, deg(3)=8..15, 64 casos);
 el coste por caso creció ~×5 de n=16 a n=17 en los casos duros
 (α=5..8, deg 10–12), así que n=18 probablemente exige horas y
 quizá cláusulas extra o división de casos.
+
+## Actualización 2026-12-21 — n=18 EN CURSO (estado reanudable)
+Codificación `solve_n18.py` (generalización de `solve_n17.py`):
+8≤deg≤15, Turán T(18,4)=121, vecinos comunes ≥0 todo par (sin
+cláusula de palomar: deg≥8 en 16 restantes) y ≥4 si arista
+(KPT Cor. 3.1) con **cuatro** slacks, α(N(v)) t=4..min(10,α),
+α=3..10 × deg(3)=8..15: 64 casos.
+Revisión adversarial independiente ANTES de certificar
+(`audit_n18.py`, ALL OK): diff exacto sin cambios ocultos;
+fragmento vecinos comunes exhaustivo en conteos 0..6 (29.806
+conjuntos de supuestos: SAT ⟺ arista∧≥4 o no-arista∧≥0, sin
+repetir el hueco n=16); ind[15] existe; prefijo centro, slacks
+de clase (16−α), gv, cobertura 64 casos y compatibilidad de
+simetrías verificados. Sin huecos, módulo condiciones externas
+citadas en n=14..17.
+Corrida `run_n18.sh` (paralelo ×4, orden duros primero, salta
+casos ya UNSAT; `run_n18_batch.sh` para lotes reanudables,
+`run_drat_n18.sh` para drat-trim con caché). Una interrupción
+del servicio mató la primera corrida a los ~16 min; relanzada.
+Primer caso: α=8, deg(3)=9 UNSAT (786s, antes de la
+interrupción; DRAT pendiente de verificar). Kissat
+(`--preprocess=0 --congruence=0`) en α=8, deg(3)=11: UNKNOWN
+tras 900s de proceso, no mejor que Cadical195; se sigue con
+Cadical. Coste: cláusulas base 0,58M (α=3) a 2,43M (α=10),
+α=8 ≈1,70M; ~1 GB RAM por solver y CPU compartida con
+throttling, así que los 64 casos son cuestión de horas.
+Estado por caso en `results/n18_alpha*_deg*.{json,log}`,
+progreso en `results/n18_run.log`.
+
+## Actualización 2026-12-21 — δ≥7 (sin Lui): n=14,15,16,17 CERRADOS (UNSAT certificado, 153 casos)
+
+Re-ejecución completa sin asumir δ≥8 (Lui 2008, informe USRA no
+publicado): solo δ≥7=k+1 (KPT). Codificación unificada nueva
+`solve_deg7.py` (archivos δ≥8 intactos), auditoría adversarial previa
+`audit_deg7.py` (ALL OK, `results/deg7/audit_deg7.log`): fragmentos de
+vecinos comunes exhaustivos por n, slacks de clase, DP de indicadores
+de grado, orden lex de patrones, compatibilidad de simetrías
+constructiva (3000 grafos con garra), cláusulas Prop. 3.10 t=3 y
+t=α verbatim en builds reales, aritmética de constantes y cobertura
+de los 153 casos.
+
+Cambios exactos respecto a las codificaciones δ≥8 (cada cláusula
+revisada; el resto no depende de δ≥8):
+- grado inferior 7 en todo vértice (superior n−3 igual);
+- casos deg(centro de la garra)=7..n−3;
+- α≤n−7 (antes n−8) y α≥3 (n=14) / α≥4 (n=15,16,17) por palomar
+  (arista deja n−2 vértices 4-coloreables con clases ≤α):
+  n=14 α=3..7×deg3=7..11 (25), n=15 α=4..8×7..12 (30),
+  n=16 α=4..9×7..13 (42), n=17 α=4..10×7..14 (56); α exacto en
+  cada caso (α≤α + independiente de tamaño α), sin apoyarse en
+  α menores ya certificados;
+- vecinos comunes: palomar con δ≥7 da ≥2 (n=14), ≥1 (n=15),
+  ≥0 (n=16,17) en no-aristas, y ≥4 si arista (KPT Cor. 3.1),
+  con 4−palomar slacks (2,3,4,4);
+- KPT Prop. 3.10 α(N(v))≤deg(v)−5 con rango t ampliado hacia
+  abajo: t=3..α (deg(v)=7 ⇒ α(N(v))≤2; con δ≥8 bastaba t≥4) y
+  sin truncar arriba en n−8;
+- sin cambio: sin K5 (ω≤4), garra fija, coloraciones
+  doble-críticas por par con clases ≤α, toque de colores y vecino
+  común por clase (Cor. 3.1), simetría de colores por primera
+  aparición, solo orden lex de patrones 4..n−1 + orden de grados
+  de hojas (sin orden de grados del resto), prefijo de la columna
+  del centro, A(xy) forma débil (KPT 3.7/3.8), m≤T(n,4)=73/84/96/108,
+  5-coloraciones auxiliares de G−v con toque, independiente exacto,
+  cortes CEGIS (no hicieron falta: UNSAT en iteración 1 en los
+  153 casos, 0 cortes).
+
+Resultados (Cadical195, DRAT + CNF exportados en
+`results/deg7/n{n}_alpha{a}_deg{d}.{json,cnf,drat,log}`):
+los 153 casos UNSAT en iteración 1 (0 cortes CEGIS, ningún SAT):
+- n=14: 25/25, solve 4,9–32,9s por caso (Σ302s pared), CNF
+  221.115–264.963 cláusulas, DRAT 76.910–226.380 líneas,
+  núcleos drat-trim 55–6.189 cláusulas;
+- n=15: 30/30, solve 7,5–141,7s (Σ1.419s), CNF
+  293.911–424.387, DRAT 108.446–747.652, núcleos 57–14.919;
+- n=16: 42/42, solve 11,4–698,2s (Σ9.862s), CNF
+  383.684–735.257, DRAT 136.033–1.574.949, núcleos 59–29.430;
+- n=17: 56/56, solve 20,3–2.549,0s (Σ38.602s; el más duro
+  α=8, deg3=12), CNF 492.228–1.356.454, DRAT
+  168.030–3.719.104, núcleos 61–55.954.
+Tiempos pared por caso con CPU compartida/throttling y varias
+colas en paralelo (también corrían las colas n=18 y otras), así
+que son cotas superiores holgadas del coste en solitario.
+drat-trim **s VERIFIED en los 153**, logs
+`results/deg7/n*_alpha*_deg*_drat_trim.log`, tabla completa con
+tiempos/cláusulas/líneas DRAT/núcleos/hashes en
+`results/deg7/summary_deg7.md` (+`.json`), hashes sha256 de CNF y
+DRAT en `results/deg7_sha256.txt`. Scripts `run_deg7.sh`,
+`run_deg7_n17tail.sh`, `run_drat_deg7.sh`, `run_drat_deg7_alpha.sh`,
+`retry_deg7.sh`, `summarize_deg7.py`.
+
+Incidencias de la corrida (no afectan al certificado final):
+- Cadical195 emitió pruebas DRAT incompletas en 15 casos
+  (drat-trim: «ERROR: no conflict»; en modo forward, sin cláusula
+  vacía): n=15 α=8 deg3=8,10,11; n=16 α=6 deg3=8,12, α=7 deg3=8,9,10,11,
+  α=8 deg3=12, α=9 deg3=9,13; n=17 α=7 deg3=10,11,12. Cada uno se re-resolvió con la misma CNF
+  (byte-idéntica, comprobado con cmp) hasta obtener prueba
+  verificada (`retry_deg7.sh`; pruebas malas guardadas en
+  `results/deg7/retry/*.badproof.drat`). Los tiempos de esos casos
+  en la tabla son los del reintento aceptado.
+- Casos n=17 α=8 deg3=9,11 y α=10 deg3=9,10,12 murieron OOM en
+  algún intento bajo contención de memoria y se re-ejecutaron
+  después con éxito; cuatro reinicios del servicio mataron
+  las colas en curso (reanudables, saltan casos UNSAT/VERIFIED).
+- La cola n=18 (δ≥8) no se tocó en esta re-ejecución: **n=18 con
+  δ=7 queda pendiente** (la codificación actual `solve_n18.py`
+  asume δ≥8; constantes deg7 serían α=4..11, deg3=7..15,
+  palomar ≥0 con 4 slacks, t=3..α en Prop. 3.10).
+
+**Conclusión: δ=7 queda excluido computacionalmente en n≤17** — no
+existe G doble-crítico χ=6, ω≤4, con n=14,15,16 ni 17 ni siquiera
+permitiendo vértices de grado 7, módulo las condiciones necesarias
+externas en régimen δ≥7 citadas arriba (ω≤4, deg≤n−3, Cor. 3.1,
+Props. 3.7/3.8/3.10 y 6-conexidad KPT; garra Huang–Yu; δ≥7 KPT).
+Esto repara la dependencia de Lui 2008 en los cierres n=14..17:
+ya no hace falta δ≥8 para excluir contraejemplos de Tihany (2,5)
+de orden ≤17 (combinado con n≤13 de la literatura y la reducción
+a subgrafo inducido doble-crítico). No publicado.

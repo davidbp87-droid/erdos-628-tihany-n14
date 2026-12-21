@@ -25,7 +25,7 @@ SOLVERS = {'cadical195': Cadical195, 'cadical300': Cadical300,
            'kissat': Kissat404, 'glucose': Glucose42}
 n = 14
 
-def build(deg3=None, alpha_max=3, partitions=True, deg0=None, m_max=None, m_min=None, deg_max=11, degree_order_rest=True):
+def build(deg3=None, alpha_max=3, partitions=True, deg0=None, m_max=None, m_min=None, deg_max=11, degree_order_rest=True, extra_kpt=False, independent_set_size=None):
     pool = IDPool()
     def x(u, v):
         if u > v: u, v = v, u
@@ -56,7 +56,7 @@ def build(deg3=None, alpha_max=3, partitions=True, deg0=None, m_max=None, m_min=
         for w, z in itertools.combinations(rest, 2):
             for col in range(4):
                 clauses.append([-x(a, b), -x(w, z), -c[w, col], -c[z, col]])
-        if alpha_max in (3, 4):
+        if alpha_max in (3, 4, 5):
             # If ab is an edge, the 4-colouring of G-{a,b} has class sizes
             # exactly 3,3,3,3 (12 vertices, classes independent, alpha=3),
             # and a,b each have a neighbour in every colour class (else
@@ -86,6 +86,23 @@ def build(deg3=None, alpha_max=3, partitions=True, deg0=None, m_max=None, m_min=
                         clauses.append([-c[w, col], -x(endpoint, w), y])
                         ys.append(y)
                     clauses.append([-x(a, b)] + ys)
+        if extra_kpt:
+            # colour symmetry: first appearance of colours 1,2,3
+            for idx, w in enumerate(rest):
+                for col in (1, 2, 3):
+                    clauses.append([-c[w, col]] +
+                                   [c[z, col - 1] for z in rest[:idx]])
+            # KPT Cor 3.1: common neighbour of a,b in each colour class
+            for col in range(4):
+                zs = []
+                for w in rest:
+                    z = pool.id(('commoncol', a, b, col, w))
+                    clauses.append([-z, x(a, w)])
+                    clauses.append([-z, x(b, w)])
+                    clauses.append([-z, c[w, col]])
+                    clauses.append([z, -x(a, w), -x(b, w), -c[w, col]])
+                    zs.append(z)
+                clauses.append([-x(a, b)] + zs)
     # partition clauses 3,3,3,3,2
     fixed_edges = {(0, 3), (1, 3), (2, 3)}
     fixed_non = {(0, 1), (0, 2), (1, 2)}
@@ -149,6 +166,109 @@ def build(deg3=None, alpha_max=3, partitions=True, deg0=None, m_max=None, m_min=
         for v in range(4, n - 1):
             clauses += deg_geq(v, v + 1)
     clauses += deg_geq(0, 1); clauses += deg_geq(1, 2)
+    if extra_kpt:
+        # centre column units: pattern lex order, centre bit most
+        # significant, so centre neighbours in 4..13 form a prefix
+        if deg3 is not None:
+            for v in range(4, n):
+                clauses.append([x(v, 3)] if v <= deg3 else [-x(v, 3)])
+        # |N(a) cap N(b)| >= 4 for all pairs (KPT Cor 3.1 for edges;
+        # pigeonhole deg>=8 in 12 vertices for non-edges)
+        for a, b in itertools.combinations(range(n), 2):
+            ys = []
+            for w in range(n):
+                if w in (a, b):
+                    continue
+                y = pool.id(('common', a, b, w))
+                clauses.append([-y, x(a, w)])
+                clauses.append([-y, x(b, w)])
+                clauses.append([y, -x(a, w), -x(b, w)])
+                ys.append(y)
+            clauses += CardEnc.atleast(lits=ys, bound=4, vpool=pool,
+                                       encoding=EncType.seqcounter).clauses
+        # KPT Props 3.7/3.8 weak form: A(xy)=N(x)\\N[y] not of size 1;
+        # y,z in N(x), yz non-edge => another w in N(x) non-adjacent to y
+        auxA = {}
+        for xx in range(n):
+            for yy in range(n):
+                if yy == xx:
+                    continue
+                for w in range(n):
+                    if w in (xx, yy):
+                        continue
+                    av = pool.id(('Aset', xx, yy, w))
+                    auxA[xx, yy, w] = av
+                    clauses.append([-av, x(xx, w)])
+                    clauses.append([-av, -x(yy, w)])
+                    clauses.append([av, -x(xx, w), x(yy, w)])
+        for xx in range(n):
+            for yy in range(n):
+                if yy == xx:
+                    continue
+                for zz in range(n):
+                    if zz in (xx, yy):
+                        continue
+                    clauses.append([-x(xx, yy), -x(xx, zz), x(yy, zz)] +
+                                   [auxA[xx, yy, w] for w in range(n)
+                                    if w not in (xx, yy, zz)])
+        # KPT Prop 3.10: alpha(N(v)) <= deg(v)-5; deg(v)=8 => <=3
+        for v in range(n):
+            others = [u for u in range(n) if u != v]
+            for S in itertools.combinations(others, 4):
+                clauses.append([ind[v][9]] + [-x(v, u) for u in S] +
+                               [x(u, w) for u, w in
+                                itertools.combinations(S, 2)])
+        # Turan K5-free: m <= 73
+        alledges = [x(u, v) for u, v in itertools.combinations(range(n), 2)]
+        clauses += CardEnc.atmost(lits=alledges, bound=73, vpool=pool,
+                                  encoding=EncType.seqcounter).clauses
+        # auxiliary 5-colourings of G-v: classes <=alpha_max, v touches
+        # all 5 colours, first-appearance colour symmetry
+        for v in range(n):
+            rest = [w for w in range(n) if w != v]
+            gc = {(w, col): pool.id(('gv', v, w, col))
+                  for w in rest for col in range(5)}
+            for w in rest:
+                clauses.append([gc[w, col] for col in range(5)])
+                for c1, c2 in itertools.combinations(range(5), 2):
+                    clauses.append([-gc[w, c1], -gc[w, c2]])
+            for w, z in itertools.combinations(rest, 2):
+                for col in range(5):
+                    clauses.append([-x(w, z), -gc[w, col], -gc[z, col]])
+            for col in range(5):
+                clauses += CardEnc.atmost(
+                    lits=[gc[w, col] for w in rest], bound=alpha_max,
+                    vpool=pool, encoding=EncType.seqcounter).clauses
+                ys = []
+                for w in rest:
+                    y = pool.id(('gvtouch', v, col, w))
+                    clauses.append([-y, gc[w, col]])
+                    clauses.append([-y, x(v, w)])
+                    clauses.append([-gc[w, col], -x(v, w), y])
+                    ys.append(y)
+                clauses.append(ys)
+            for idx, w in enumerate(rest):
+                for col in (1, 2, 3, 4):
+                    clauses.append([-gc[w, col]] +
+                                   [gc[z, col - 1] for z in rest[:idx]])
+        # existence of an independent set of given size, by positions
+        # (only valid combined with a certificate that alpha < size is
+        # already excluded; caller documents this)
+        if independent_set_size is not None:
+            sz = independent_set_size
+            pos = {(i, v): pool.id(('ipos', i, v))
+                   for i in range(sz) for v in range(n)}
+            for i in range(sz):
+                clauses.append([pos[i, v] for v in range(n)])
+                for u, v in itertools.combinations(range(n), 2):
+                    clauses.append([-pos[i, u], -pos[i, v]])
+            for i in range(sz - 1):
+                for v in range(n):
+                    for u in range(v + 1):
+                        clauses.append([-pos[i, v], -pos[i + 1, u]])
+            for i, j in itertools.combinations(range(sz), 2):
+                for u, v in itertools.combinations(range(n), 2):
+                    clauses.append([-pos[i, u], -pos[j, v], -x(u, v)])
     if deg3 is not None:
         inc = [x(3, u) for u in range(n) if u != 3]
         clauses += CardEnc.equals(lits=inc, bound=deg3, vpool=pool,
