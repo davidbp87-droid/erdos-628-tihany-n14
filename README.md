@@ -1,0 +1,219 @@
+# Erdős #628 — Erdős–Lovász Tihany, par (2,5)
+
+## Enunciado
+Conjetura de Erdős–Lovász Tihany (1966): si $\chi(G)=s+t-1>\omega(G)$ con
+$s,t\ge2$, existen subgrafos disjuntos con $\chi\ge s$ y $\chi\ge t$.
+Pares resueltos en general: solo $(2,2),(2,3),(2,4),(3,3),(3,4),(3,5)$
+(Brown–Jung 1969; Mozhan 1987; Stiebitz 1987). Primer par abierto: $(2,5)$,
+es decir $\chi(G)=6$, $\omega(G)\le5$ (de hecho $\le4$, ver abajo), ¿existen
+subgrafos disjuntos con $\chi\ge2$ y $\chi\ge5$?
+
+Equivalencia $(2,5)$: un subgrafo con $\chi\ge2$ es una arista $uv$; el par
+existe sii alguna arista cumple $\chi(G-\{u,v\})\ge5$. Contraejemplo:
+$\chi(G)=6$, sin $K_6$, y $\chi(G-\{u,v\})\le4$ para **toda** arista $uv$,
+i.e. $G$ **doble-crítico** no completo (conjetura de grafos doble-críticos,
+abierta para $k\ge6$; verificada $k\le5$).
+
+Llamamos arista **mala** (split) a $uv$ con $\chi(G-\{u,v\})\ge5$
+(no 4-coloreable). Contraejemplo = 0 aristas malas.
+
+## Condiciones necesarias conocidas (contraejemplo no completo, k=6)
+- $\omega(G)\le4$: ningún $K_{k-1}$ (Kawarabayashi–Pedersen–Toft 2010, Prop. 3.1).
+- $\delta(G)\ge8=k+2$ (Lui 2008; KPT dan $\ge k+1$ en general).
+- $n\ge14$ (Lui; censo computacional: ninguno con $n\le13$ — Kriesell–Pedersen
+  $\le12$ con Sage/geng; hilo erdosproblems.com/forum/thread/628, 2026: $n=13$,
+  $k=6,7$ cerrado con $1.24\times10^{10}$ grafos generados).
+- 6-conexo, contiene menor $K_6$ (KPT 2010).
+- $\alpha(G)\ge3$: el caso $\alpha=2$ está probado para todo par
+  (Balogh–Kostochka–Prince–Stiebitz 2009).
+- Contiene garra (claw) inducida: caso claw-free $\chi=6$ probado
+  (Huang–Yu; en general $\chi\le8$ claw-free).
+- Contiene hueco par (even hole): caso even-hole-free probado (Song 2026).
+- No es quasi-line ni grafo de líneas (Kostochka–Stiebitz; BKPS).
+
+## Familias semilla evaluadas (χ exacto por SAT, aristas malas exactas)
+Ver `results/seeds.json`, `results/seeds2.json`. Resumen:
+- **Join de dos ciclos impares** $C_\ell\vee C_\ell$: $\chi=6$, $\omega=4$,
+  malas = exactamente las $2\ell$ aristas de los ciclos; todas las cruzadas
+  son buenas. Fracción mala $2/(\ell+2)\to0$ (KPT ya notaban esto), pero el
+  conteo absoluto crece. $C_7\vee C_7$: $n=14$, malas $14/63$ — el candidato
+  con $n$ mínimo posible y $\alpha=3$, $\delta=9$.
+- Circulares $K_{11/2},K_{16/3},K_{21/4},K_{26/5}$: $\chi=6$, $\omega=5$,
+  **todas** las aristas malas.
+- Kneser $KG_{8,2}$, Schrijver $SG_{8,2}$: $\chi=6$, $\omega=4$, todas malas.
+- Joins $K_2\vee H$ ($H$ 4-crítico: Grötzsch, Chvátal, rueda impar):
+  malas = aristas internas de $H$ con $\chi(H-uv)\ge3$ (casi todas);
+  $K_1\vee M_5$: $71/94$ malas. En general un join $K_a\vee H$ doble-crítico
+  forzaría $H$ doble-crítico de $\chi$ menor $\Rightarrow H$ completa
+  $\Rightarrow\omega=6$: los joins puros nunca funcionan.
+- Blow-ups: todas malas (queda copia inducida de la base tras borrar 2 vértices).
+- Núcleos 6-críticos aleatorios: fracción mala típica $>0.85$, $\omega=5$.
+
+## Búsqueda SAT exacta n=14 (`sat_search.py`, `sat_search2.py`, `sat_alpha3.py`)
+Codificación: variables de arista; sin $K_5$; $8\le\deg\le11$; garra fija
+(hojas 0,1,2 independientes, centro 3); doble-criticidad con coloración
+auxiliar de 4 colores de $V\setminus\{a,b\}$ por cada par $(a,b)$ condicionada
+a que $ab$ sea arista. $\chi\ge6$ por CEGIS (cortes de coloraciones 5-colores,
+$G-v$ no 4-coloreable, $G-e$ no 4-coloreable).
+- CEGIS simple: 1266 iteraciones/90s sin cerrar; candidatos siempre
+  5-coloreables con $m\approx60$. Multi-corte (100 coloraciones/iter):
+  528 iteraciones, 173k cortes/105s, sin cerrar. Obstrucción: los cortes de
+  partición son débiles frente a grafos densos 5-coloreables.
+- Caso $\alpha\le3$ exacto en una sola instancia: toda 5-coloración tendría
+  clases de tamaños $3,3,3,3,2$; se añaden las $847\,000$ cláusulas de
+  partición no triviales (de $1\,401\,400$). En curso (`results/sat_alpha3.log`).
+- $\alpha=4$: $20\,495\,475$ particiones — demasiadas para cláusulas directas.
+  $\alpha\ge6$ imposible en $n=14$ (argumento: conjunto independiente $I$,
+  $|I|=6$ fuerza adyacencia total a los 8 externos; $\chi=1+\chi(\text{ext})$,
+  y aristas externas exigirían externo doble-crítico 5 $\Rightarrow K_5$).
+  Quedan $\alpha=4,5$ como casos duros de $n=14$.
+
+## Recocido (`anneal.py`)
+Evaluador incremental SAT con supuestos (conteo exacto de malas + 5-coloreable
++ $K_5$ en una instancia). Semillas $C_\ell\vee C_\ell$. En curso
+(`results/anneal_long.log`).
+
+## Referencias
+- erdosproblems.com/628; erdosproblemaday.com/report/628 (2026-07-27).
+- Kawarabayashi, Pedersen, Toft, Electron. J. Combin. 17 (2010) R87.
+- Huang, Yu, nota doble-crítico claw-free $\chi=6$; Huang–Yu 2016.
+- Balogh, Kostochka, Prince, Stiebitz 2009 ($\alpha=2$, quasi-line).
+- Longbrake–Tariq, Discrete Math. 349 (2026) 114770 (survey pares resueltos).
+- Song 2026, arXiv:2607.20376 (even-hole-free).
+
+## Actualización final de la sesión (2026-12-20)
+- Recocido desde $C_9\vee C_9$: estancado en 18 malas (1000+ pasos); todo flip
+  simple o baja $\chi$ a 5 (borrar arista de ciclo), o no cambia el conteo.
+  Borrar incluso un matching de aristas cruzadas del join baja $\chi$ a 5
+  (`pattern_join.py`, todos los patrones probados); compensar con cuerdas
+  crea $K_6$ y 100% aristas malas. El join es rígido.
+- Recocido desde candidato SAT doble-crítico $n=14$ (0 malas pero $\chi=4$,
+  $\alpha=6$, estructura rígida: conjunto independiente de 6 adyacente a todo
+  el exterior): 800 pasos sin bajar del objetivo inicial.
+- $\alpha\ge6$ imposible en $n=14$ para un contraejemplo (prueba en el texto
+  principal); se añadió $\alpha\le5$ a la codificación CEGIS. Aun así:
+  1040 iteraciones, 445k cortes, candidatos siempre con $\ge200$
+  5-coloraciones. La obstrucción es que doble-criticidad + $\delta\ge8$ +
+  sin $K_5$ es fácil de satisfacer con $\chi\le5$; forzar $\chi=6$ es la
+  parte coNP dura y los cortes de partición apenas muerden.
+- Instancia exacta $\alpha\le3$, $n=14$ (847k cláusulas de partición):
+  construida en 47s, Cadical seguía resolviendo tras >18 min sin resultado
+  (el interrupt por timer no detuvo al solver). Queda corriendo en segundo
+  plano; resultado en `results/sat_alpha3_n14.json` cuando termine.
+  UNSAT ahí certificaría: sin contraejemplo con $n=14$, $\alpha=3$.
+  Quedarían $\alpha=4$ (20.5M particiones, inviable directo) y $\alpha=5$.
+- Verificación independiente (`verify.py`, Glucose42): $C_7\vee C_7$
+  $\chi=6,\omega=4,\alpha=3$, malas $14/63$; $C_{13}\vee C_{13}$ malas
+  $26/195$; $K_2\vee W_5$ malas $5/23$ pero $\omega=5,\alpha=2$.
+
+## Actualización 2026-12-20/21 — α=3, n=14 CERRADO (UNSAT certificado)
+La instancia exacta α≤3 original (`sat_alpha3.py`, Cadical195 sin simetría)
+murió con la sesión anterior: sin proceso ni `results/sat_alpha3_n14.json`;
+log detenido tras construir 847000 cláusulas de partición.
+Nueva codificación `solve_alpha3_v2.py`: base anterior (sin K5, 8≤deg≤11,
+garra fija, doble-criticidad, α≤3, particiones 3,3,3,3,2) + ruptura de
+simetría (orden lex de patrones hacia la garra para vértices 4..13,
+orden de grados deg(4)≥…≥deg(13), deg(0)≥deg(1)≥deg(2)) + cortes de
+6-conexidad CEGIS (no hicieron falta: UNSAT en iteración 1 en todos los
+casos) + caso deg(3)∈{8,9,10,11}. Para deg(3)=8,9 se añadió además:
+clases de color de G−{a,b} de tamaño exactamente 3 y a,b tocan los 4
+colores (válido si ab arista: 12 vértices, clases independientes ≤α=3;
+si a no tocara un color, 5-coloración de G se extiende).
+Resultados (Cadical195, con prueba DRAT y CNF exportados):
+- deg(3)=11: UNSAT, 18s, 894482 cláusulas, 1010659 líneas DRAT.
+  **drat-trim: s VERIFIED** (218s; núcleo 5349 cláusulas).
+- deg(3)=10: UNSAT, 43s (codificación sin clases exactas), 1164667 líneas.
+- deg(3)=8: UNSAT, 443s de solve (583s total), 1002298 cláusulas,
+  3881766 líneas DRAT.
+- deg(3)=9: UNSAT, 623s de solve (690s total), 1002282 cláusulas,
+  3977331 líneas DRAT.
+Archivos `results/alpha3_deg{8,9,10,11}.{json,cnf,drat}`,
+hashes en `results/alpha3_sha256.txt`, verificador `drat-trim-bin`
+(compilado de marijnheule/drat-trim). Pendiente: pasar drat-trim a
+deg 8,9,10 (deg 11 ya verificado).
+**Conclusión: no hay contraejemplo (2,5) con n=14 y α=3**
+(módulo condiciones necesarias citadas: ω≤4, δ≥8, garra, α≥3).
+Quedan en n=14: α=4 y α=5 (α≥6 imposible, ver arriba).
+α=4: CEGIS mejorado en `cegis_alpha4.py` (simetría + orden de grados +
+coloraciones canónicas por partición + cortes G−v, G−e y conexidad),
+casos deg(3)=8..11 en curso; candidatos típicos m≈57-61, ~50
+particiones 5-coloreables por candidato, sin cerrar aún. La vía exacta
+por particiones α=4 serían ~8.4M cláusulas (tipos 4,4,4,1,1 / 4,3,3,3,1 /
+4,4,3,3,0 / 4,4,4,2,0 / 3,3,3,3,2), posible siguiente paso.
+α=4 CEGIS: deg(3)=11 llegó a iter 110 / 12374 cortes y deg(3)=10 a
+iter 235 / 29461 cortes, con coste por iteración creciendo a 25-50s;
+se detuvo por no converger. Vía exacta α=4 lanzada: particiones en
+≤5 clases de tamaño ≤4 generadas en C (`gen_partitions.c`, 11479475
+cláusulas, `results/partitions_alpha4.cnf`), base con clases de
+G−{a,b} ≤4 y toque de colores (`gen_alpha4_cnf.py`). Caso deg(3)=11:
+CNF 54707 vars / 11626238 cláusulas
+(`results/alpha4_deg11_exact.cnf`), Kissat 4.0.5 (`kissat-bin`) con
+prueba DRAT en curso al cerrar esta nota (límite 3300s,
+`run_alpha4_deg11.sh`, log `results/alpha4_deg11_exact.log`).
+
+## Auditoría adversarial 2026-12-21 — HUECO en la ruptura de simetría
+- drat-trim: deg(3)=10 **s VERIFIED** (335s pared bajo throttling;
+  núcleo 2033/894514 cláusulas). deg 8/9 en curso
+  (`results/alpha3_drat_trim.log`). Esto verifica las CNF tal cual están
+  codificadas, NO la validez de la codificación.
+- **Hueco**: `solve_alpha3_v2.py` impone a la vez orden lex descendente
+  de patrones hacia la garra (vértices 4..13) y orden descendente de
+  grados deg(4)≥…≥deg(13). En general ninguna permutación satisface
+  ambas: basta un par con patrón mayor y grado menor
+  (`audit_symmetry3.py` encuentra grafos que cumplen las condiciones
+  elementales —sin K5, 8≤deg≤11, garra, α≤3— con p.ej. patrón 1111
+  grado 8 y patrón 1110 grado 10; ese par impide satisfacer ambos
+  órdenes a la vez). No hay argumento de que doble-criticidad+χ≥6
+  fuercen monotonía patrón/grado. Por tanto el UNSAT α=3 anterior
+  **no certifica** la ausencia de contraejemplo n=14, α=3 hasta
+  rehacerlo con una sola ruptura (solo patrones, o solo grados; el
+  orden de grados de las hojas 0,1,2 sí es compatible con patrones:
+  permutar hojas primero, luego ordenar el resto por patrón).
+  La misma objeción afecta a la CNF exacta α=4 en curso
+  (`gen_alpha4_cnf.py` usa el mismo `build`): un UNSAT ahí tampoco
+  certificaría; un SAT sí daría candidato verificable directamente.
+- Reparación preparada: `solve_alpha3_v2.py --no-degree-order-rest`
+  (y `--deg-max` configurable). Pendiente re-ejecutar α=3
+  deg(3)=8..11 solo-patrones con DRAT.
+- deg≤11: no se sigue de las condiciones elementales
+  (`audit_deg12.py`: SAT con deg=12 cumpliéndolas), pero es el hecho
+  estándar citado por KPT 2010 (ningún vértice de grado n−2 en un
+  grafo k-crítico; doble-crítico ⇒ vértice-crítico; grado n−1 daría
+  doble-crítico 5 en 13 vértices). Falta citarlo explícitamente como
+  condición necesaria externa.
+- Resto de la codificación auditado sin huecos: sin K5 (ω≤4, KPT),
+  δ≥8 (Lui), garra (Huang–Yu claw-free), α≤3, coloraciones
+  doble-críticas por par, clases de G−{a,b} de tamaño ≤α y toque de
+  los 4 colores por a y b (válido: si a no tocara un color, se
+  extiende a 5-coloración), particiones 3,3,3,3,2 (α=3) y ≤5 clases
+  ≤4 (α=4, `gen_partitions.c` correcto), indicadores de grado exactos.
+- drat-trim α=3 completado: deg10 VERIFIED (335s), deg8 VERIFIED
+  (414s), deg9 VERIFIED (1475s pared, throttling), deg11 ya verificado.
+  Hashes `results/alpha3_sha256.txt` comprobados OK. (Verifica las CNF
+  codificadas; ver hueco de simetría arriba.)
+- α=4 exacto deg(3)=11: Kissat terminó **s UNKNOWN** (934s proceso,
+  927s en preprocess/probe/congruence, 0 conflictos, sin búsqueda;
+  log `results/alpha4_deg11_exact.log`). No SAT ni UNSAT. Opciones:
+  desactivar preproceso de Kissat, Cadical, y sobre todo regenerar con
+  codificación reparada (sin orden de grados del resto).
+- Reparación α=3 en curso (`run_alpha3_repaired.sh`, log
+  `results/alpha3r.log`): solo-patrones, deg(3)=11 ya UNSAT
+  (75s total, 1060932 líneas DRAT, `results/alpha3r_deg11.*`);
+  deg10/8/9 + drat-trim de los cuatro a continuación.
+- Reparación α=3 avance 2026-12-21 01:08 UTC: deg11 UNSAT (75s),
+  deg10 UNSAT (47s), deg8 UNSAT (1398s pared, 5878893 líneas DRAT);
+  deg9 en curso y drat-trim de los cuatro reparados en cola
+  (`run_alpha3_repaired.sh`, log `results/alpha3r.log`). Hasta que
+  deg9 cierre y los DRAT reparados verifiquen, α=3 n=14 sigue
+  **no certificado** por el hueco de simetría.
+- Reparación α=3 completa en solve 2026-12-21 01:15 UTC: deg9 UNSAT
+  (409s, 3874119 líneas). Los cuatro casos solo-patrones UNSAT;
+  drat-trim reparado en curso (deg11 primero).
+- **α=3, n=14 CERTIFICADO (reparado) 2026-12-21 01:38 UTC**: los
+  cuatro casos deg(3)=8,9,10,11 solo-patrones UNSAT y drat-trim
+  **s VERIFIED** en los cuatro (70s/49s/602s/652s). Hashes en
+  `results/alpha3r_sha256.txt`, comprobados OK. Conclusión: no hay
+  contraejemplo (2,5) con n=14 y α=3, módulo condiciones necesarias
+  externas citadas (ω≤4 KPT, δ≥8 Lui, garra Huang–Yu, α≥3 BKPS,
+  deg≤11 = ningún vértice de grado n−2 en grafo k-crítico, KPT).
+  Quedan n=14 α=4 (UNKNOWN, ver arriba; regenerar reparado) y α=5.
