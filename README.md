@@ -217,3 +217,55 @@ prueba DRAT en curso al cerrar esta nota (límite 3300s,
   externas citadas (ω≤4 KPT, δ≥8 Lui, garra Huang–Yu, α≥3 BKPS,
   deg≤11 = ningún vértice de grado n−2 en grafo k-crítico, KPT).
   Quedan n=14 α=4 (UNKNOWN, ver arriba; regenerar reparado) y α=5.
+
+## Actualización 2026-12-21 — α=4 y α=5, n=14 CERRADOS (UNSAT certificado); n=14 completo
+Codificación reparada (solo orden lex de patrones 4..13 + orden de grados
+de hojas 0,1,2; sin orden de grados del resto) regenerada para α=4
+exacto por particiones (11.479.475 cláusulas, `gen_alpha4_cnf.py`,
+`results/alpha4r_deg11_exact.cnf`, `results/partitions_alpha4.cnf`):
+deg(3)=11 UNSAT con Kissat `--preprocess=0 --congruence=0`
+(4097 conflictos, 32s proceso). deg(3)=10/9/8 sin cláusulas extra no
+cerraron (4,47M/0,59M/0,28M conflictos al detenerlos).
+
+Cláusulas extra válidas añadidas (`build(..., extra_kpt=True)` en
+`solve_alpha3_v2.py`, ~69k cláusulas):
+- unidades de la columna del centro (prefijo por orden lex + deg(3));
+- |N(a)∩N(b)|≥4 para todo par (KPT Cor. 3.1 si arista; palomar
+  deg≥8 en 12 vértices si no arista);
+- vecino común de a,b en cada clase de color de G−{a,b} (KPT Cor. 3.1);
+- simetría de colores por primera aparición en las 91 coloraciones
+  c[a,b] (permutar colores; no se impone orden por tamaño);
+- A(xy)=N(x)\N[y] sin tamaño 1, forma débil (KPT Props. 3.7/3.8);
+- α(N(v))≤3 si deg(v)=8 (KPT Prop. 3.10: α(N(v))≤deg(v)−5);
+- m≤73 (Turán sin K5);
+- 5-coloraciones auxiliares de G−v (clases ≤α, v toca los 5 colores,
+  primera aparición): existen coloreando G−{v,u} con 4 colores y u con
+  el quinto; el toque sigue de χ(G)=6;
+- existencia de conjunto independiente de tamaño α por posiciones
+  (válido combinado con α<α ya certificado: α=3 reparado para α=4;
+  α≤4 para α=5).
+
+Con extra, α=4 exacto por particiones: deg(3)=10/9/8 UNSAT
+(826/734/350 conflictos, ~8s proceso, `results/alpha4v2_deg*_exact.*`).
+α=5 exacto por particiones (21.214.004 cláusulas ≤5 clases tamaño ≤5,
+`gen_partitions2.c`, `results/partitions_alpha5.cnf`,
+`gen_alpha5_cnf.py`): deg(3)=11/10/9/8 UNSAT
+(558/869/834/255 conflictos, 13–17s proceso,
+`results/alpha5_deg*_exact.*`). Los DRAT exactos (237–513 MB binarios,
+~10,8M borrados) no se pasaron por drat-trim: demasiado grandes/lentos.
+
+Certificado principal, mucho menor: la base con extra **sin** cláusulas
+de partición ya es UNSAT en los 8 casos (`cegis_kpt.py`, Cadical195,
+iteración 1, 0 cortes CEGIS necesarios; CNF ~215k/208k cláusulas,
+pruebas DRAT 61k–138k líneas). drat-trim **s VERIFIED** en los 8
+(núcleos 1276–3829 cláusulas, 4,5–7,0s):
+`results/alpha{4,5}cegis_deg{8,9,10,11}.{cnf,drat,json}`,
+logs `*_drat_trim.log`, hashes en `results/alpha45cegis_sha256.txt`
+(comprobados OK). Las particiones son redundantes dada la base extra;
+los UNSAT exactos por particiones quedan como corroboración.
+
+**Conclusión: no hay contraejemplo (2,5) con n=14** — α≤2 (BKPS),
+α=3 (certificado reparado), α=4 y α=5 (arriba), α≥6 imposible —
+módulo condiciones necesarias externas citadas (ω≤4 y deg≤11 KPT,
+δ≥8 Lui, garra Huang–Yu, α≥3 BKPS, y las props. KPT de las cláusulas
+extra). Siguiente orden posible: n=15.
